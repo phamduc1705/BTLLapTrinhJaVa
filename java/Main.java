@@ -30,49 +30,72 @@ public class Main {
                 "Toa nha Van phong A"
         );
 
-        KySuDien ksDien = new KySuDien(
-                "KS03",
-                "Le Hoang Cuong",
-                LocalDate.of(1996, 3, 8),
-                "Nam",
-                "0923456789",
-                "cuong.le@company.vn",
-                5,
-                15_500_000,
-                "22kV",
-                "Tram bien ap Khu A",
-                true
-        );
+        IAction[] danhSachKySu = {ksPhanMem, ksXayDung};
 
-        KySuCoKhi ksCoKhi = new KySuCoKhi(
-                "KS04",
-                "Pham Minh Dung",
-                LocalDate.of(1997, 11, 2),
-                "Nam",
-                "0934567890",
-                "dung.pham@company.vn",
-                3,
-                15_000_000,
-                "SolidWorks",
-                "Co khi chinh xac",
-                "May phay CNC 5 truc"
-        );
-
-        KySu[] danhSachKySu = {ksPhanMem, ksXayDung, ksDien, ksCoKhi};
-
-        for (KySu ks : danhSachKySu) {
-            ks.hienThiThongTin();
-            ks.lamViec();
-            System.out.println();
+        for (IAction action : danhSachKySu) {
+            try {
+                action.hienThiThongTin();
+                action.lamViec();
+                System.out.println();
+            } catch (Exception e) {
+                System.err.println("Loi xu ly ky su: " + e.getMessage());
+            }
         }
 
-        ksPhanMem.thietKeHeThong();
-        ksPhanMem.vietMaNguon();
-        ksXayDung.thietKeKetCau();
-        ksXayDung.giamSatThiCong();
-        ksDien.thietKeMachDien();
-        ksDien.kiemTraAnToanDien();
-        ksCoKhi.thietKeBanVeKyThuat();
-        ksCoKhi.baoTriThietBi();
+        System.out.println("=== KIEM TRA XU LY NGOAI LE ===");
+        try {
+            new KySuPhanMem(
+                    "KS03",
+                    "Le Van Loi",
+                    LocalDate.of(1999, 1, 1),
+                    "Nam",
+                    "0901234567",
+                    "email-khong-hop-le",
+                    2,
+                    -5_000_000,
+                    "Python",
+                    "Django",
+                    "Junior"
+            );
+        } catch (IllegalArgumentException e) {
+            System.out.println("Da bat ngoai le khoi tao: " + e.getMessage());
+        }
+
+        try {
+            ksPhanMem.setSoDienThoai("12345");
+        } catch (IllegalArgumentException e) {
+            System.out.println("Da bat ngoai le cap nhat SDT: " + e.getMessage());
+        }
+
+        KySuPhanMem ksPmChuaKhoiTao = new KySuPhanMem();
+        try {
+            ksPmChuaKhoiTao.thietKeHeThong();
+        } catch (IllegalStateException e) {
+            System.out.println("Da bat ngoai le thietKeHeThong(): " + e.getMessage());
+        }
+        try {
+            ksPmChuaKhoiTao.vietMaNguon();
+        } catch (IllegalStateException e) {
+            System.out.println("Da bat ngoai le vietMaNguon(): " + e.getMessage());
+        }
+
+        KySuXayDung ksChuaKhoiTao = new KySuXayDung();
+        try {
+            ksChuaKhoiTao.thietKeKetCau();
+        } catch (IllegalStateException e) {
+            System.out.println("Da bat ngoai le thietKeKetCau(): " + e.getMessage());
+        }
+        try {
+            ksChuaKhoiTao.giamSatThiCong();
+        } catch (IllegalStateException e) {
+            System.out.println("Da bat ngoai le giamSatThiCong(): " + e.getMessage());
+        }
+        try {
+            ksChuaKhoiTao.tinhLuong();
+        } catch (IllegalStateException e) {
+            System.out.println("Da bat ngoai le tinh luong khi thieu du lieu: " + e.getMessage());
+        }
+        ksChuaKhoiTao.hienThiThongTin();
+        ksChuaKhoiTao.lamViec();
     }
 }
