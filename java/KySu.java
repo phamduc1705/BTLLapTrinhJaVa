@@ -1,8 +1,12 @@
+import java.io.Serializable;
 import java.time.LocalDate;
 import java.time.format.DateTimeParseException;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Scanner;
 
-public abstract class KySu implements IAction {
+public abstract class KySu implements IAction, Serializable {
+    private static final long serialVersionUID = 1L;
     private String maKySu;
     private String hoTen;
     private LocalDate ngaySinh;
@@ -63,6 +67,128 @@ public abstract class KySu implements IAction {
                 || soDienThoai == null || email == null || luongCoBan <= 0) {
             throw new IllegalStateException("Thong tin ky su chua duoc khoi tao day du.");
         }
+    }
+
+    public void validateHopLe() {
+        validateTrangThaiCoBan();
+        setMaKySu(maKySu);
+        setHoTen(hoTen);
+        setNgaySinh(ngaySinh);
+        setGioiTinh(gioiTinh);
+        setSoDienThoai(soDienThoai);
+        setEmail(email);
+        setSoNamKinhNghiem(soNamKinhNghiem);
+        setLuongCoBan(luongCoBan);
+    }
+
+    protected static String escapeField(String value) {
+        if (value == null) {
+            return "";
+        }
+        StringBuilder sb = new StringBuilder(value.length());
+        for (int i = 0; i < value.length(); i++) {
+            char c = value.charAt(i);
+            if (c == '\\') {
+                sb.append("\\\\");
+            } else if (c == '|') {
+                sb.append("\\|");
+            } else if (c == '\n') {
+                sb.append("\\n");
+            } else if (c == '\r') {
+                sb.append("\\r");
+            } else {
+                sb.append(c);
+            }
+        }
+        return sb.toString();
+    }
+
+    protected static List<String> splitEscapedFields(String line) {
+        if (line == null || line.trim().isEmpty()) {
+            throw new IllegalArgumentException("Dong du lieu khong duoc de trong.");
+        }
+        List<String> fields = new ArrayList<>();
+        StringBuilder current = new StringBuilder();
+        boolean escaping = false;
+        for (int i = 0; i < line.length(); i++) {
+            char c = line.charAt(i);
+            if (escaping) {
+                if (c == '\\' || c == '|') {
+                    current.append(c);
+                } else if (c == 'n') {
+                    current.append('\n');
+                } else if (c == 'r') {
+                    current.append('\r');
+                } else {
+                    throw new IllegalArgumentException("Ky tu escape khong hop le trong file van ban.");
+                }
+                escaping = false;
+            } else if (c == '\\') {
+                escaping = true;
+            } else if (c == '|') {
+                fields.add(current.toString());
+                current.setLength(0);
+            } else {
+                current.append(c);
+            }
+        }
+        if (escaping) {
+            throw new IllegalArgumentException("Ket thuc dong bi loi escape.");
+        }
+        fields.add(current.toString());
+        return fields;
+    }
+
+    protected void applyCommonFields(List<String> fields) {
+        if (fields == null || fields.size() < 9) {
+            throw new IllegalArgumentException("Thieu truong du lieu co ban cua ky su.");
+        }
+        setMaKySu(fields.get(1));
+        setHoTen(fields.get(2));
+        try {
+            setNgaySinh(LocalDate.parse(fields.get(3).trim()));
+        } catch (DateTimeParseException e) {
+            throw new IllegalArgumentException("Ngay sinh khong dung dinh dang YYYY-MM-DD: " + fields.get(3), e);
+        }
+        setGioiTinh(fields.get(4));
+        setSoDienThoai(fields.get(5));
+        setEmail(fields.get(6));
+        try {
+            setSoNamKinhNghiem(Integer.parseInt(fields.get(7).trim()));
+            setLuongCoBan(Double.parseDouble(fields.get(8).trim()));
+        } catch (NumberFormatException e) {
+            throw new IllegalArgumentException("So nam kinh nghiem hoac luong co ban khong hop le.", e);
+        }
+    }
+
+    protected String toCommonTextFields() {
+        validateTrangThaiCoBan();
+        return String.join("|",
+                escapeField(maKySu),
+                escapeField(hoTen),
+                escapeField(ngaySinh.toString()),
+                escapeField(gioiTinh),
+                escapeField(soDienThoai),
+                escapeField(email),
+                Integer.toString(soNamKinhNghiem),
+                Double.toString(luongCoBan));
+    }
+
+    public abstract String toTextRecord();
+
+    public static KySu fromTextRecord(String line) {
+        List<String> fields = splitEscapedFields(line);
+        if (fields.isEmpty()) {
+            throw new IllegalArgumentException("Dong du lieu khong hop le.");
+        }
+        String loai = fields.get(0);
+        if ("PHAN_MEM".equals(loai)) {
+            return KySuPhanMem.fromFields(fields);
+        }
+        if ("XAY_DUNG".equals(loai)) {
+            return KySuXayDung.fromFields(fields);
+        }
+        throw new IllegalArgumentException("Loai ky su khong hop le trong file: " + loai);
     }
 
     protected double tinhLuongNenTang() {

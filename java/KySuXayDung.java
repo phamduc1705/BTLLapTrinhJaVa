@@ -1,7 +1,9 @@
 import java.time.LocalDate;
+import java.util.List;
 import java.util.Scanner;
 
 public class KySuXayDung extends KySu {
+    private static final long serialVersionUID = 1L;
     private String chungChiHanhNghe;
     private String linhVucCongTrinh;
     private String duAnPhuTrach;
@@ -22,6 +24,38 @@ public class KySuXayDung extends KySu {
         if (chungChiHanhNghe == null || linhVucCongTrinh == null || duAnPhuTrach == null) {
             throw new IllegalStateException("Thong tin chuyen mon ky su xay dung chua day du.");
         }
+    }
+
+    @Override
+    public void validateHopLe() {
+        super.validateHopLe();
+        validateThongTinChuyenMon();
+        setChungChiHanhNghe(chungChiHanhNghe);
+        setLinhVucCongTrinh(linhVucCongTrinh);
+        setDuAnPhuTrach(duAnPhuTrach);
+    }
+
+    @Override
+    public String toTextRecord() {
+        validateHopLe();
+        return String.join("|",
+                "XAY_DUNG",
+                toCommonTextFields(),
+                escapeField(chungChiHanhNghe),
+                escapeField(linhVucCongTrinh),
+                escapeField(duAnPhuTrach));
+    }
+
+    public static KySuXayDung fromFields(List<String> fields) {
+        if (fields == null || fields.size() != 12) {
+            throw new IllegalArgumentException("Dong du lieu KySuXayDung phai co dung 12 truong.");
+        }
+        KySuXayDung ks = new KySuXayDung();
+        ks.applyCommonFields(fields);
+        ks.setChungChiHanhNghe(fields.get(9));
+        ks.setLinhVucCongTrinh(fields.get(10));
+        ks.setDuAnPhuTrach(fields.get(11));
+        return ks;
     }
 
     public String getChungChiHanhNghe() {

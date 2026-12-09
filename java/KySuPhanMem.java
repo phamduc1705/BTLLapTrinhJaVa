@@ -1,7 +1,9 @@
 import java.time.LocalDate;
+import java.util.List;
 import java.util.Scanner;
 
 public class KySuPhanMem extends KySu {
+    private static final long serialVersionUID = 1L;
     private String ngonNguLapTrinh;
     private String framework;
     private String capBac;
@@ -22,6 +24,38 @@ public class KySuPhanMem extends KySu {
         if (ngonNguLapTrinh == null || framework == null || capBac == null) {
             throw new IllegalStateException("Thong tin chuyen mon ky su phan mem chua day du.");
         }
+    }
+
+    @Override
+    public void validateHopLe() {
+        super.validateHopLe();
+        validateThongTinChuyenMon();
+        setNgonNguLapTrinh(ngonNguLapTrinh);
+        setFramework(framework);
+        setCapBac(capBac);
+    }
+
+    @Override
+    public String toTextRecord() {
+        validateHopLe();
+        return String.join("|",
+                "PHAN_MEM",
+                toCommonTextFields(),
+                escapeField(ngonNguLapTrinh),
+                escapeField(framework),
+                escapeField(capBac));
+    }
+
+    public static KySuPhanMem fromFields(List<String> fields) {
+        if (fields == null || fields.size() != 12) {
+            throw new IllegalArgumentException("Dong du lieu KySuPhanMem phai co dung 12 truong.");
+        }
+        KySuPhanMem ks = new KySuPhanMem();
+        ks.applyCommonFields(fields);
+        ks.setNgonNguLapTrinh(fields.get(9));
+        ks.setFramework(fields.get(10));
+        ks.setCapBac(fields.get(11));
+        return ks;
     }
 
     public String getNgonNguLapTrinh() {
